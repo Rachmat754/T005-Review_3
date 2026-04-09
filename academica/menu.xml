@@ -1,0 +1,97 @@
+<odoo>
+<data>
+    <record id="action_course_list" model="ir.actions.act_window">
+        <field name="name">Course List</field>
+        <field name="res_model">academic.course</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Click to create new course
+
+            </p>
+
+            <p>Klik tombol create untuk membuat course baru</p>
+        </field> 
+    </record>
+
+    <!--action session list-->
+    <record id="action_session_list" model="ir.actions.act_window">
+        <field name="name">Session List</field>
+        <field name="res_model">academic.session</field>
+        <field name="view_mode">list,form,calendar,graph,kanban</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Click to create new session
+
+            </p>
+
+            <p>Klik tombol create untuk membuat session baru</p>
+        </field>
+    </record>
+
+    <!--action attendee list-->
+    <record id="action_attendee_list" model="ir.actions.act_window">
+        <field name="name">Attendee List</field>
+        <field name="res_model">academic.attendee</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Click to create new Attendee
+
+            </p>
+
+            <p>Klik tombol create untuk membuat Attendee baru</p>
+        </field>
+    </record>
+
+    <!--action instructor list-->
+    <record id="action_instructor_list" model="ir.actions.act_window">
+        <field name="name">Instructor List</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">['|',('is_instructor','=',True),('category_id','=','Instructor')]</field>
+        <field name="context">{'default_is_instructor':1}</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Click to create new Instructor
+                
+            </p>
+
+            <p>Klik tombol create untuk membuat Intruktur baru</p>
+        </field>
+    </record>
+
+    <menuitem id="academica_0"
+        name="Academica"
+        sequence="10"/>
+
+    <menuitem id="academic_1"
+        name="Academic"
+        parent="academica_0"
+        sequence="20"/>
+
+    <menuitem id="menu_academic_course"
+        name="course"
+        parent="academic_1"
+        action="action_course_list"
+        sequence="20"/>
+
+    <menuitem id="menu_academic_session"
+        name="Session"
+        parent="academic_1"
+        action="action_session_list"
+        sequence="30"/>
+
+    <menuitem id="menu_academic_attendee"
+        name="Attendees"
+        parent="academic_1"
+        action="action_attendee_list"
+        sequence="40"/>
+
+    <menuitem id="menu_academic_instructor"
+        name="Instructor"
+        parent="academic_1"
+        action="action_instructor_list"
+        sequence="50"/>
+
+</data>
+</odoo>

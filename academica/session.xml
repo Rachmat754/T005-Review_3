@@ -1,0 +1,216 @@
+<odoo>
+<data>
+    <!--list-->
+    <record id="view_academic_session_list" model="ir.ui.view">
+        <field name="name">academic.session.list</field>
+        <field name="model">academic.session</field>
+        <field name="type">list</field>
+        <field name="priority" eval="8"/>
+        <field name="arch" type="xml">
+            <list string="Session"
+                
+                decoration-success="taken_seats &gt;= 80"
+                decoration-warning="taken_seats &gt; 40 and taken_seats &lt; 80"
+                decoration-danger="taken_seats &lt;= 40"
+            >
+                <field name="name"/>
+                <field name="instructor_id" domain="['|',('is_instructor','=',True),('category_id','=','SME'),('category_id','=','Trainer')]"/>
+                <field name="start_date"/>
+                <field name="duration"/>
+                <field name="seats"/>
+                <field name="taken_seats" widget="progressbar"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!--form-->
+    <record id="view_academic_session_form" model="ir.ui.view">
+        <field name="name">academic.session.form</field>
+        <field name="model">academic.session</field>
+        <field name="type">form</field>
+        <field name="priority" eval="8"/>
+        <field name="arch" type="xml">
+            <form string="Session">
+
+                <header>
+                    <button string="Confirm" type="object" name="action_open" invisible="state != 'draft'" groups="academica.group_academic_user"/>
+                    <button string="Mark as done" type="object" name="action_done" invisible="state != 'open'" groups="academica.group_academic_manager"/>
+                    <button string="Reset to draft" type="object" name="action_draft" invisible="state not in ('open', 'done')" groups="academica.group_academic_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+
+                <div class="oe_title">
+                    <label for="name" class="oe_edit_only" string="Session Name"/>
+                    <h1>
+                        <!-- atrrs sudah tidak digunakan sejak odoo 17 -->
+                        <!--<field name="name" readonly="state == 'draft'"/>-->
+                        <field name="name" readonly="state != 'draft'"/>
+                    </h1>
+                </div>
+
+                <group>
+                    <!--kolom kiri-->
+                    <!--<group>
+                        <field name="course_id" readonly="state == 'draft'"/>
+                        <field name="instructor_id" readonly="state == 'draft'"/>
+                        <field name="start_date" readonly="state == 'draft'"/>
+                        <field name="image_small" widget="image" class="oe_avatar"/>
+                        <field name="image_field" readonly="state == 'draft'" widget="image" class="oe_avatar"/>
+                    </group>
+
+                    kolom kanan
+                    <group>
+                        <field name="duration" readonly="state == 'draft'"/>
+                        <field name="seats" readonly="state == 'draft'"/>
+                        <field name="taken_seats" readonly="state == 'draft'" widget="progressbar"/>
+                        <field name="active" readonly="state == 'draft'"/>
+                    </group>-->
+
+                    <group>
+                        <field name="course_id" readonly="state != 'draft'"/>
+                        <field name="instructor_id" readonly="state != 'draft'"/>
+                        <field name="start_date" readonly="state != 'draft'"/>
+                        <field name="image_field" readonly="state != 'draft'" widget="image" class="oe_avatar"/>
+                    </group>
+
+                    <group>
+                        <field name="duration" readonly="state != 'draft'"/>
+                        <field name="seats" readonly="state != 'draft'"/>
+                        <field name="taken_seats" readonly="state != 'draft'" widget="progressbar"/>
+                        <field name="active" readonly="state != 'draft'"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <page string="Attendee ditambah">
+                        <field name="attendee_ids" readonly="state != 'draft'">
+                            <list>
+                                <field name="name"/>
+                                <field name="session_id"/>
+                                <field name="partner_id"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </form>
+        </field>
+    </record>
+    
+    <!-- session calendar -->
+    <record id="view_academic_session_calendar" model="ir.ui.view">
+        <field name="name">view_academic_session_calendar</field>
+        <field name="model">academic.session</field>
+        <field name="arch" type="xml">
+            <calendar string="Session"
+                date_start="start_date"
+                color="course_id"
+            >
+                <field name="name"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- session filter -->
+    <record id="view_academic_session_filter" model="ir.ui.view">
+        <field name="name">view_academic_session_filter</field>
+        <field name="model">academic.session</field>
+        <field name="arch" type="xml"> 
+            <search>
+                <field name="name"/>
+                <field name="instructor_id"/>
+
+                    <filter string="Non zero duration"
+                        name="non_zero"
+                        domain="[('duration','>',0)]"/>
+            
+
+            
+                <!--<group string="Group" penanda group dihilangkan karena
+                    penambahan penanda group akan menyebabkan no context di line 88>
+                    <filter name="group_by_course" string="By course"/>
+                        <context="{'group_by':'course_id'}"/>
+                                        
+                    
+                    <filter name="group_by_instructor" string="By instructor"
+                        context="{'group_by':'instructor_id'}"/>
+                        
+                    
+                    <filter name="group_by_date" string="By date"
+                        context="{'group_by':'start_date'}"/>
+                                    
+                </group>-->
+                    <filter name="group_by_course"
+                        string="By course"
+                        context="{'group_by':'course_id'}"
+                        />
+                    <filter name="group_by_instructor"
+                        string="By instructor"
+                        context="{'group_by':'instructor_id'}"
+                        />
+                    <filter name="group_by_date"
+                        string="By date"
+                        context="{'group_by':'start_date'}"
+                        />
+                    <filter name="group_by_state"
+                        string="By state"
+                        context="{'group_by':'state'}"
+                        />
+
+            </search>
+        </field>    
+    </record>
+
+    <!-- graph view -->
+    <record id="view_academic_session_graph" model="ir.ui.view">
+        <field name="name">view_academic_session_graph</field>
+        <field name="model">academic.session</field>
+        <field name="arch" type="xml">
+            <graph string="Session" type="bar">
+                <!-- x axis : many2one, date -->
+                <field name="instructor_id"/>
+                <!-- y axis : numeric -->
+            </graph>
+        </field>
+    </record>
+
+    <!-- kanban view -->
+
+    <record id="view_academic_session_kanban" model="ir.ui.view">
+        <field name="name">view_academic_session_kanban</field>
+        <field name="model">academic.session</field>
+        <field name="arch" type="xml">
+        <!--<field name="id"/> "field id sudah tidak dibutuhkan"-->
+        
+        <kanban default_group_by="course_id">
+            <field name="name"/>
+            <field name="seats"/>
+            <field name="taken_seats"/>
+            <field name="image_small"/>
+            <!--<field name="image_field"/>-->
+            <templates>
+                <!-- t-name kanban-box berubah menjadi card di Odoo 19.0 -->
+                <t t-name="card">
+                    <div class="oe_kanban_card oe_kanban_global_click">
+                        <div class="oe_kanban_content">
+                            <!--<img t-att-src="kanban_image('academic.session','image_small',record.id.raw_value)"/>-->
+                            <field name="image_small" widget="image" class="oe_avatar"/>
+                            <h4>
+                                <a type="open">
+                                    <field name="name"/>
+                                </a>
+                            </h4>
+                            <div>
+                                <span>Seats: <field name="seats"/></span><br/>
+                                <span>Taken: <field name="taken_seats"/></span>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </templates>
+        </kanban>
+        </field>
+    </record>
+
+</data>
+</odoo>
